@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Festival &amp; Season Indent Planner · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Festival Indent Planner <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your plan is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Retail &amp; provision stores · India and the Philippines</p>
+    <h1>How much to buy for the festival, item by item</h1>
+    <p class="lede">From last year's sales around the same festival, a growth figure and the stock you already hold, size the festival indent one item at a time, cap it to the cash you have, and see which items are safe repeat-sellers and which are one-offs that turn into dead stock if the season is slow.</p>
+    <div class="who">
+      <span class="pill">Diwali · Onam · Raksha Bandhan · Ramadan · Christmas · fiesta · Undas</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="indent" aria-pressed="true">The indent</button>
+    <button type="button" data-tab="items" aria-pressed="false">Items</button>
+    <button type="button" data-tab="plan" aria-pressed="false">Festival &amp; cash</button>
+    <button type="button" data-tab="about" aria-pressed="false">How it decides · data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── the indent ───────── -->
+  <section class="card panel" id="panel-indent">
+    <h2>The festival indent</h2>
+    <div id="indent-answer"></div>
+    <div class="btnrow" id="indent-actions" hidden>
+      <a class="btn ghost" id="csv-link" href="api/indent.csv" download="festival-indent.csv">Download the indent (CSV)</a>
+      <button class="btn ghost" type="button" id="print">Print it</button>
+    </div>
+    <div id="indent-body"></div>
+    <p class="note">This sizes from the figures you typed and from nothing else. It does not know what your distributor has in stock, what a competitor will do, or whether this year's festival will be like last year's. A forecast is a starting point for your own judgement, not a promise of sales.</p>
+  </section>
+
+  <!-- ───────── items ───────── -->
+  <section class="card panel" id="panel-items" hidden>
+    <h2>Items on this festival's list</h2>
+    <p class="hint">One line per item you might buy for the festival. Units are whatever you sell in — pieces, packets, kilos — and a case is the step your distributor sells in. Type figures the way you write them: <span class="mono">1,24,500</span>, <span class="mono">124,500</span> and <span class="mono">124500</span> are all fine; <span class="mono">1,5</span> is refused, because it could mean 1.5 or 15.</p>
+    <form id="sku-form" autocomplete="off" novalidate>
+      <input type="hidden" id="s-was">
+      <div class="row3">
+        <div class="field">
+          <label for="s-code">Item code <span class="hint">your own short code</span></label>
+          <div class="inp"><input type="text" id="s-code" maxlength="40" placeholder="GHEE-1L"></div>
+        </div>
+        <div class="field span2">
+          <label for="s-name">Item name</label>
+          <div class="inp"><input type="text" id="s-name" maxlength="120" placeholder="Ghee, 1 litre tin"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="s-unit">Unit you sell in</label>
+          <div class="inp"><input type="text" id="s-unit" maxlength="20" placeholder="pcs"></div>
+        </div>
+        <div class="field">
+          <label for="s-case">Units in one case</label>
+          <div class="inp"><input type="text" inputmode="decimal" id="s-case" placeholder="12"></div>
+        </div>
+        <div class="field">
+          <label for="s-cost">Cost of one case <span class="hint cur-hint"></span></label>
+          <div class="inp"><input type="text" inputmode="decimal" id="s-cost" placeholder="6,000.00"></div>
+        </div>
+      </div>
+
+      <h3 class="sub">Last year, around the same festival</h3>
+      <div class="row2">
+        <div class="field">
+          <label for="s-sold">Sold in last year's window <span class="hint">in units; 0 for a new item</span></label>
+          <div class="inp"><input type="text" inputmode="decimal" id="s-sold" placeholder="100"></div>
+        </div>
+        <div class="field">
+          <label for="s-estimate">Your own estimate <span class="hint">only for a new item with no sales last year</span></label>
+          <div class="inp"><input type="text" inputmode="decimal" id="s-estimate" placeholder="leave empty if it sold last year"></div>
+        </div>
+      </div>
+      <div class="toggles">
+        <label for="s-ranout"><input type="checkbox" id="s-ranout"> It ran out before last year's festival was over</label>
+      </div>
+      <div class="field" id="s-ranout-field" hidden>
+        <label for="s-ranout-on">The day it ran out <span class="hint">inside last year's window</span></label>
+        <div class="inp"><input type="date" id="s-ranout-on"></div>
+      </div>
+
+      <h3 class="sub">Now</h3>
+      <div class="row3">
+        <div class="field">
+          <label for="s-weekly">Normal weekly sale <span class="hint">outside the festival; 0 if it only sells then</span></label>
+          <div class="inp"><input type="text" inputmode="decimal" id="s-weekly" placeholder="10"></div>
+        </div>
+        <div class="field">
+          <label for="s-onhand">Stock on hand <span class="hint">count it; 0 is an answer, empty is not</span></label>
+          <div class="inp"><input type="text" inputmode="decimal" id="s-onhand" placeholder="5"></div>
+        </div>
+        <div class="field">
+          <label for="s-onorder">Already on order <span class="hint">ordered, not yet received</span></label>
+          <div class="inp"><input type="text" inputmode="decimal" id="s-onorder" value="0"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="s-perish">Does it spoil?</label>
+          <select id="s-perish">
+            <option value="">Choose one</option>
+            <option value="no">Keeps for months</option>
+            <option value="yes">Spoils within a set number of days</option>
+          </select>
+        </div>
+        <div class="field" id="s-shelf-field" hidden>
+          <label for="s-shelf">Shelf life, days <span class="hint">from when it arrives</span></label>
+          <div class="inp"><input type="text" inputmode="numeric" id="s-shelf" placeholder="21"></div>
+        </div>
+        <div class="field">
+          <label for="s-growth">Its own growth, % <span class="hint">empty uses the plan's</span></label>
+          <div class="inp"><input type="text" inputmode="decimal" id="s-growth" placeholder="plan's figure"></div>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="s-save">Add this item</button>
+        <button class="btn ghost" type="button" id="s-clear">Clear the form</button>
+      </div>
+    </form>
+    <h3 class="sub">On the list <span class="hint" id="sku-count"></span></h3>
+    <div id="sku-list"></div>
+  </section>
+
+  <!-- ───────── plan ───────── -->
+  <section class="card panel" id="panel-plan" hidden>
+    <h2>The festival, the growth and the cash</h2>
+    <form id="plan-form" autocomplete="off" novalidate>
+      <div class="row3">
+        <div class="field span2">
+          <label for="p-name">Plan name</label>
+          <div class="inp"><input type="text" id="p-name" maxlength="120" placeholder="Diwali 2026"></div>
+        </div>
+        <div class="field">
+          <label for="p-market">Market</label>
+          <select id="p-market">
+            <option value="IN">India</option>
+            <option value="PH">Philippines</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="p-currency">Currency <span class="hint">fixed once items have costs in it</span></label>
+        <select id="p-currency">
+          <option value="INR">Indian rupee (₹, held in paise)</option>
+          <option value="PHP">Philippine peso (₱, held in centavos)</option>
+        </select>
+      </div>
+      <h3 class="sub">The two windows being compared</h3>
+      <p class="hint">Diwali, Onam, Raksha Bandhan and Ramadan follow lunar calendars, so last year's festival did not fall on this year's dates. Type the days your last-year sales figures cover, and this year's festival. This tool carries no festival calendar.</p>
+      <div class="row2">
+        <div class="field">
+          <label for="p-lastfrom">Last year's window, first day</label>
+          <div class="inp"><input type="date" id="p-lastfrom"></div>
+        </div>
+        <div class="field">
+          <label for="p-lastto">Last day</label>
+          <div class="inp"><input type="date" id="p-lastto"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="p-thisfrom">This year's window, first day</label>
+          <div class="inp"><input type="date" id="p-thisfrom"></div>
+        </div>
+        <div class="field">
+          <label for="p-thisto">Last day</label>
+          <div class="inp"><input type="date" id="p-thisto"></div>
+        </div>
+      </div>
+      <h3 class="sub">Growth and cash</h3>
+      <div class="row2">
+        <div class="field">
+          <label for="p-growth">Growth on last year, % <span class="hint">-10 for a slower year</span></label>
+          <div class="inp"><input type="text" inputmode="decimal" id="p-growth" placeholder="10"></div>
+        </div>
+        <div class="field">
+          <label for="p-budget">Cash available for the indent <span class="hint cur-hint"></span></label>
+          <div class="inp"><input type="text" inputmode="decimal" id="p-budget" placeholder="leave empty for no limit"></div>
+        </div>
+      </div>
+      <h3 class="sub">When is a one-off risky?</h3>
+      <p class="hint">These two figures are this tool's own starting points, not anybody's rule. An item is called a safe repeat-seller only if, in a season this much under forecast, what is left over would sell at its normal weekly rate within this many weeks — and before it spoils.</p>
+      <div class="row2">
+        <div class="field">
+          <label for="p-shortfall">A bad season comes in under forecast by, %</label>
+          <div class="inp"><input type="text" inputmode="decimal" id="p-shortfall"></div>
+        </div>
+        <div class="field">
+          <label for="p-weeks">Leftover must sell within, weeks</label>
+          <div class="inp"><input type="text" inputmode="numeric" id="p-weeks"></div>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save the plan</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── about ───────── -->
+  <section class="card panel" id="panel-about" hidden>
+    <h2>How it decides</h2>
+    <ol class="rules" id="rules-list">
+      <li>Last year's demand is what sold in last year's window. If the item ran out partway, that figure is what was on the shelf, not what customers wanted, so it is stretched at the same daily pace to the whole window — a rough estimate, flagged as one.</li>
+      <li>Forecast is last year's demand times one plus growth. Need is forecast less stock on hand and stock already on order.</li>
+      <li>A <strong>repeat-seller</strong> sold last festival, sells in a normal week, and would sell off a bad season's leftover within your weeks limit and before it spoils. Anything else — a festival-only item, a slow seller, a new item sized from your own guess — is a <strong>risky one-off</strong>.</li>
+      <li>Repeat-sellers are rounded up to whole cases, because a spare case goes back into normal trade. Risky one-offs are rounded down, never up, and an item whose need is under one case is shown as nought <em>because of rounding</em>, not as "none needed".</li>
+      <li>Under a cash limit, repeat-sellers are funded first, a case at a time to whichever is least covered, so the hero items run short together rather than one running out. Risky one-offs get what is left. Every cut is named with how far short it leaves you.</li>
+      <li>Money is held in whole paise or centavos and quantities in thousandths of a unit, never as floating point. Line costs are whole cases times the case cost, so no rounding enters the money you spend. The value of leftover stock is priced at cost per unit, to the nearest paisa or centavo, a half rounding up.</li>
+    </ol>
+
+    <h3 class="sub">Where your data lives</h3>
+    <p class="hint">Everything is in one JSON file on this machine, readable only by your own user account on it. Back it up by copying the file. Use a separate file for each festival — start the tool with <span class="mono">-data diwali-2026-data.json</span>.</p>
+    <pre tabindex="0" id="data-file-full"></pre>
+
+    <h3 class="sub">Other Open MSME tools for the same shop</h3>
+    <p class="hint">Plain text, to copy into your own browser; this tool makes no outbound request of any kind.</p>
+    <pre tabindex="0">Khatam — Reorder Predictor (the normal weekly reorder, outside festivals)
+  https://sreenivas-sadhu-prabhakara.github.io/khatam-reorder-predictor/
+Supplier Price Compare (Landed) — which distributor to buy each item from
+  https://sreenivas-sadhu-prabhakara.github.io/supplier-price-compare-landed/
+OrderList — Stockist Catalog-to-PO — turn the indent into a purchase order
+  https://sreenivas-sadhu-prabhakara.github.io/orderlist-stockist-catalog-po/
+Market Return &amp; Expiry Claim to Company — claim back expired leftover
+  https://sreenivas-sadhu-prabhakara.github.io/market-return-expiry-claim-company/</pre>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your plan stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

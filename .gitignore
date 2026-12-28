@@ -1,0 +1,15 @@
+# the built binary
+/festival-season-indent-planner
+/festival-season-indent-planner.exe
+
+# the plan — the owner's costs and stock, never commit them
+*-data.json
+*-data.json.tmp-*
+festival-indent.csv
+
+.tmp/
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

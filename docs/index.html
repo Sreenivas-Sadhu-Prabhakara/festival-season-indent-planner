@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Festival &amp; Season Indent Planner · Open MSME</title>
+<meta name="description" content="A free, offline tool for grocers and provision stores that sizes a festival indent item by item from last year's sales, growth and stock on hand, caps it to the cash available, and separates safe repeat-sellers from risky one-offs.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Festival Indent Planner <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Retail &amp; provision stores · India and the Philippines</p>
+    <h1>Festival and season indent planner</h1>
+    <p class="lede">Festival buying is done from memory and from distributor pressure, so a shop either runs out of its hero items halfway through the festival or sits on dead stock for months afterwards. This works the indent out item by item from last year's sales around the same festival, caps it to the cash you actually have, and keeps the safe repeat-sellers apart from the risky one-offs.</p>
+    <div class="who">
+      <span class="pill">Grocers, kirana and provision stores, sari-sari stores</span>
+      <span class="pill">Diwali · Onam · Raksha Bandhan · Ramadan · Christmas · fiesta · Undas</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>You type in each item you might buy for the festival: what sold in last year's festival window, the day it ran out if it did, what it sells in an ordinary week, the stock on hand and already on order, the case size and the cost of a case. You give the plan last year's window, this year's window, a growth figure and the cash available. The tool then does four things.</p>
+    <p><strong>It sizes each item.</strong> The forecast is last year's sale times one plus growth. The need is the forecast less what you hold and what is already on order. If last year's stock ran out partway through, last year's figure is only what was on the shelf, so the tool stretches it at the same daily pace to the whole window, shows the sum, and marks it as rough.</p>
+    <p><strong>It separates repeat-sellers from one-offs.</strong> An item is a safe repeat-seller only if it sold last festival, sells in an ordinary week, and the stock left over after a bad season would sell at its ordinary rate within your limit (eight weeks to start with) and before it spoils. Everything else is a risky one-off: festival-only items, slow sellers, and new items sized from your own guess. Each item shows the rule and the figures that put it where it is.</p>
+    <p><strong>It rounds to whole cases honestly.</strong> Repeat-sellers are rounded up, because a spare case goes back into normal trade. One-offs are rounded down, never up. When a one-off needs less than one case it shows nought cases and says that rounding is the reason, rather than suggesting none is needed.</p>
+    <p><strong>It caps the indent to your cash.</strong> Repeat-sellers are funded first, a case at a time, each case going to whichever item is least covered, so your hero items run short together instead of one of them running out. One-offs get only what is left. Every cut item says how far short of its forecast it leaves you. If you enter no cash figure, the indent says plainly that it is not capped.</p>
+
+    <h2>A worked example (made up)</h2>
+    <p>These numbers are invented to show how the tool works. They are not a benchmark: do not copy them. The plan is Diwali, with both windows seven days long, growth of +10%, a bad season assumed to fall 30% under forecast, and ₹60,000 of cash.</p>
+    <pre tabindex="0">Item     sold last yr   weekly  on hand  case            forecast  need     class          cases
+Ghee     100 pcs        10      5        12 @ ₹6,000     110       105      repeat-seller  9 (rounded up)
+Diyas    120 packs      0       10       50 @ ₹1,000     132       122      risky one-off  2 (rounded down)
+Sugar    300 kg, ran    80 kg   20 kg    50 kg @ ₹2,250  577.5     557.5    repeat-seller  12
+         out on day 4 of 7 → 300 × 7 ÷ 4 = 525 kg estimated demand
+
+Full indent   9 × 6,000 + 2 × 1,000 + 12 × 2,250 = ₹83,000
+Cash          ₹60,000  →  repeat-sellers first, least-covered first:
+              ghee 7 of 9 cases  ₹42,000   (5 + 84 = 89 of 110, 80% covered)
+              sugar 8 of 12      ₹18,000   (20 + 400 = 420 of 577.5, 72% covered)
+              diyas 0 of 2       ₹0        nothing left once the repeat-sellers are funded
+Spent         ₹60,000.00, ₹0.00 left, ₹23,000.00 cut
+
+Why ghee is safe: in a bad season it sells ⌊110 × 0.7⌋ = 77. Stocked in full
+(5 + 108) that leaves 36, which sells in 36 × 7 ÷ 10 = 25.2 → 26 days, inside 56.
+Why diyas are risky: they sell nothing outside the festival, so any leftover
+waits a year.</pre>
+
+    <h2>Install &amp; run</h2>
+    <p>You need Go 1.25 or later. There are no other dependencies.</p>
+    <pre tabindex="0">git clone https://github.com/sreenivas-sadhu-prabhakara/festival-season-indent-planner
+cd festival-season-indent-planner
+go build
+./festival-season-indent-planner -data diwali-2026-data.json
+# open http://127.0.0.1:8080 in your browser</pre>
+    <p>Use one data file for each festival. The file sits wherever <code>-data</code> points, and only your own user account on the machine can read it. The tool makes no network request of any kind.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Stock-out aware</h3><p>Last year's sales from a shelf that ran empty count as a floor, not as demand, and the stretched estimate is shown with its sum.</p></div>
+      <div class="feat"><h3>Your own windows</h3><p>No festival calendar is built in. You type both windows, and the tool warns you when their lengths differ.</p></div>
+      <div class="feat"><h3>Nets what you hold</h3><p>Stock on hand has to be typed, and an empty box is not taken as nought. Stock already on order is netted too.</p></div>
+      <div class="feat"><h3>Cash cap, named cuts</h3><p>Repeat-sellers are funded before one-offs. Each cut says how far short it leaves you, and leftover cash is reported.</p></div>
+      <div class="feat"><h3>Dead-stock view</h3><p>For each item, what a bad season leaves behind, what it is worth at cost, and how many days it takes to sell.</p></div>
+      <div class="feat"><h3>Strict figures</h3><p>Money is held in whole paise or centavos. A typed <code>1,5</code> or <code>1,00,00</code> is refused instead of being read as 15 or 10,000.</p></div>
+    </div>
+
+    <h2>Where it stops</h2>
+    <div class="note">The tool forecasts only from the figures you type. It does not know about weather, competition, a distributor's schemes or what stock the distributor has. It carries no festival dates. The 30% bad-season figure and the eight-week clearing limit are its own starting points, not any rule, so change them to suit your shop. The CSV it writes is its own working purchase list, not a distributor's order format. It plans one festival at a time and does not import an item list.</div>
+
+    <h2>Related Open MSME tools</h2>
+    <ul>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/khatam-reorder-predictor/">Khatam — Reorder Predictor</a> for the ordinary weekly reorder.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/supplier-price-compare-landed/">Supplier Price Compare (Landed)</a> to choose which distributor to buy each item from.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/orderlist-stockist-catalog-po/">OrderList — Stockist Catalog-to-PO</a> to turn the indent into a purchase order.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/market-return-expiry-claim-company/">Market Return &amp; Expiry Claim</a> to claim back expired leftover.</li>
+    </ul>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
