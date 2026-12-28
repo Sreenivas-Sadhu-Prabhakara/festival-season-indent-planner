@@ -8,7 +8,7 @@ It is a single Go binary using only the standard library. It serves a small web 
 
 ## What it does
 
-- **Sizes each item.** Forecast = last year's sale in the window × (1 + growth). Need = forecast − stock on hand − stock already on order, never below nought. An item can carry its own growth figure instead of the plan's.
+- **Sizes each item.** Forecast = last year's sale in the window × (1 + growth). Need = forecast − the stock still on hand when the festival starts (today's count less what normal trade sells before then) − stock already on order, never below nought. An item can carry its own growth figure instead of the plan's.
 - **Treats a stock-out as a floor.** If an item ran out on day *k* of an *n*-day window last year, its sale is stretched at the same daily pace to the whole window (sold × n ÷ k). The tool shows the sum and flags the estimate as rough.
 - **Classifies each item, and shows the rule it used.** An item is a **repeat-seller** only if it sold last festival, sells in an ordinary week, and, stocked up to the forecast, the leftover from a bad season (forecast less the shortfall %, 30% to start with) sells at its ordinary weekly rate within the clearing limit (8 weeks to start with). For a perishable item the limit is also capped at the shelf life left after the festival. Anything else is a **risky one-off**: festival-only items, slow sellers, and new items sized from the owner's own estimate.
 - **Rounds to whole cases in the safe direction.** Repeat-sellers are rounded up and one-offs rounded down. A one-off whose need is less than one case shows *nought because of rounding*, never "none needed".
@@ -55,7 +55,7 @@ go build
 go test ./...
 ```
 
-Use a separate data file for each festival plan. The data file is written atomically with mode `0600`, so only your own user account on the machine (and an administrator) can read it. A damaged, empty or cut-off data file is refused at startup with a message, rather than opened as an empty plan.
+Use a separate data file for each festival plan. The data file is written atomically with mode `0600`, so only your own user account on the machine (and an administrator) can read it. A damaged, empty or cut-off data file, or one holding a figure the forms would refuse, is refused at startup with a message, rather than opened as an empty plan or sized.
 
 ## Scope and accuracy: what it does NOT do
 

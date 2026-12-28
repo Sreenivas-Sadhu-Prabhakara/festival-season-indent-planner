@@ -113,7 +113,7 @@
           <div class="inp"><input type="text" inputmode="decimal" id="s-weekly" placeholder="10"></div>
         </div>
         <div class="field">
-          <label for="s-onhand">Stock on hand <span class="hint">count it; 0 is an answer, empty is not</span></label>
+          <label for="s-onhand">Stock on hand <span class="hint">what will still be on the shelf when the festival starts: today's count less what normal trade sells before then; 0 is an answer, empty is not</span></label>
           <div class="inp"><input type="text" inputmode="decimal" id="s-onhand" placeholder="5"></div>
         </div>
         <div class="field">
@@ -228,7 +228,7 @@
     <h2>How it decides</h2>
     <ol class="rules" id="rules-list">
       <li>Last year's demand is what sold in last year's window. If the item ran out partway, that figure is what was on the shelf, not what customers wanted, so it is stretched at the same daily pace to the whole window — a rough estimate, flagged as one.</li>
-      <li>Forecast is last year's demand times one plus growth. Need is forecast less stock on hand and stock already on order.</li>
+      <li>Forecast is last year's demand times one plus growth. Need is forecast less the stock you will still hold when the festival starts and stock already on order.</li>
       <li>A <strong>repeat-seller</strong> sold last festival, sells in a normal week, and would sell off a bad season's leftover within your weeks limit and before it spoils. Anything else — a festival-only item, a slow seller, a new item sized from your own guess — is a <strong>risky one-off</strong>.</li>
       <li>Repeat-sellers are rounded up to whole cases, because a spare case goes back into normal trade. Risky one-offs are rounded down, never up, and an item whose need is under one case is shown as nought <em>because of rounding</em>, not as "none needed".</li>
       <li>Under a cash limit, repeat-sellers are funded first, a case at a time to whichever is least covered, so the hero items run short together rather than one running out. Risky one-offs get what is left. Every cut is named with how far short it leaves you.</li>

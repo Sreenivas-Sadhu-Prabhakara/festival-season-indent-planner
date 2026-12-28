@@ -9,7 +9,8 @@
 .panel p.hint { font-size: .85rem; color: var(--ink-3); max-width: 72ch; margin: 0 0 12px; }
 .mono { font-family: var(--mono); font-size: .85em; }
 
-.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+.btnrow[hidden] { display: none; }
+.flash { scroll-margin-top: 72px; font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
   border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
 .flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
 .flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }

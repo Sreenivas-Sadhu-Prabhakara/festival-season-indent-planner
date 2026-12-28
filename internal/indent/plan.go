@@ -83,7 +83,7 @@ func (p *Plan) Normalise() {
 	if p.SKUs == nil {
 		p.SKUs = []SKU{}
 	}
-	if !p.Currency.Valid() {
+	if p.Currency == "" {
 		p.Currency = INR
 	}
 	if p.Market != "PH" {
@@ -92,6 +92,36 @@ func (p *Plan) Normalise() {
 	if p.ClearWeeks <= 0 {
 		p.ClearWeeks = DefaultClearWeeks
 	}
+}
+
+// Check re-reads a loaded plan through the same rules the forms apply, so a
+// hand-edited or damaged file (a case of 0 units, a date that is not a date,
+// an unknown currency, one code twice) is refused instead of being sized.
+func (p *Plan) Check() error {
+	if !p.Currency.Valid() {
+		return fmt.Errorf("currency %q is not INR or PHP", p.Currency)
+	}
+	q := NewPlan()
+	q.Currency = p.Currency
+	if p.Name != "" || p.LastFrom != "" || p.LastTo != "" || p.ThisFrom != "" || p.ThisTo != "" {
+		if _, err := q.ApplyPlanInput(p.Input()); err != nil {
+			return err
+		}
+	}
+	for _, s := range p.SKUs {
+		in := s.Input()
+		in.Was = ""
+		if _, err := ParseDate(in.RanOutOn); err != nil {
+			return fmt.Errorf("item %q: %w", s.Code, err)
+		}
+		// A ran-out date left outside a since-changed window is shown as not
+		// sized when the plan is worked out; it is not a damaged file.
+		in.RanOut, in.RanOutOn = false, ""
+		if _, err := q.PutSKU(in); err != nil {
+			return fmt.Errorf("item %q: %w", s.Code, err)
+		}
+	}
+	return nil
 }
 
 // Ready lists what the plan still needs before an indent can be sized.

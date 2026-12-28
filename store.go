@@ -46,6 +46,9 @@ func OpenStore(path string) (*Store, error) {
 		return nil, fmt.Errorf("the data file %s cannot be read (%v): put your backup copy in its place, or move the file aside to start a new plan", absolute, err)
 	}
 	loaded.Normalise()
+	if err := loaded.Check(); err != nil {
+		return nil, fmt.Errorf("the data file %s holds a figure the tool cannot use (%v): correct it, put your backup copy in its place, or move the file aside to start a new plan", absolute, err)
+	}
 	s.plan = loaded
 	return s, nil
 }

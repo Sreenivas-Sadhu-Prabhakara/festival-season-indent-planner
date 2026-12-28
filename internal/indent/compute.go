@@ -125,7 +125,7 @@ func Compute(p *Plan) Result {
 	thisDays := daysInclusive(p.ThisFrom, p.ThisTo)
 	res.Rules = []string{
 		fmt.Sprintf("Forecast = last year's sale in the %d-day window, × (1 + growth), rounded up to the next thousandth of a unit.", lastDays),
-		"Need = forecast − stock on hand − already on order, never below nought.",
+		"Need = forecast − the stock you will still hold when the festival starts − already on order, never below nought.",
 		fmt.Sprintf("Repeat-seller (safe): sold last festival, sells in a normal week, and if the season comes in %s under forecast the leftover sells off at the normal weekly rate within %d weeks (or before it spoils, if sooner). Anything else is a risky one-off.", FormatPercent(p.ShortfallBP), p.ClearWeeks),
 		"Safe items are rounded up to whole cases; risky ones are rounded down, never up.",
 		"Under a cash limit, repeat-sellers are funded first, one case at a time to whichever is least covered, then risky one-offs the same way with what is left.",
@@ -233,6 +233,14 @@ func sizeOne(p *Plan, s SKU, lastDays, thisDays int) Line {
 	l.Forecast = Qty(mulDiv(int64(l.Base), 10000+l.GrowthBP, 10000, up))
 	l.Need = clamp0(l.Forecast - s.OnHand - s.OnOrder)
 	casesUp := mulDiv(int64(l.Need), 1, int64(s.CaseSize), up)
+	// Extra zeros in a figure must not wrap the money round int64 or keep the
+	// cash cap below buying one case at a time for minutes.
+	if casesUp > maxCases || casesUp > maxMinor/int64(s.CaseCost) {
+		l.Status = Unsized
+		add("error", "These figures give %s cases at %s a case, more than this tool sizes for one item (%s cases, or %s). Nothing is ordered. Check the sale, the units in one case and the cost for extra zeros.",
+			group(fmt.Sprint(casesUp), cur.indian()), s.CaseCost.Format(cur), group(fmt.Sprint(maxCases), cur.indian()), Minor(maxMinor).Format(cur))
+		return l
+	}
 
 	// The bad season, judged on the full forecast rounded up — the most this
 	// tool would ever propose.
@@ -249,9 +257,9 @@ func sizeOne(p *Plan, s SKU, lastDays, thisDays int) Line {
 	clear := clearDays(full, s.Weekly)
 
 	risky := l.OwnGuess
-	if full > 0 && s.Weekly == 0 {
+	if s.Weekly == 0 {
 		risky = true
-		add("risk", "It does not sell outside the festival. Stocked up to the forecast (%s), a season %s under forecast leaves %s, and nothing sells it until next year.", cases(casesUp), FormatPercent(p.ShortfallBP), full.Format(cur)+u)
+		add("risk", "It does not sell outside the festival, so any leftover waits until next year. Stocked up to the forecast (%s), a season %s under forecast leaves %s.", cases(casesUp), FormatPercent(p.ShortfallBP), full.Format(cur)+u)
 	} else if full > 0 && clear > l.LimitDays {
 		risky = true
 		limit := fmt.Sprintf("your %d-week limit", p.ClearWeeks)
@@ -304,12 +312,16 @@ func clearDays(q, weekly Qty) int {
 	return int(mulDiv(int64(q), 7, int64(weekly), up))
 }
 
+// maxCases bounds one item's order. No shop's festival indent of one item
+// runs to this many cases; a figure that gives more has a typing error in it.
+const maxCases = 100_000
+
 // fill spends cash on a tier one case at a time, each case going to the item
 // whose proposed indent is least covered so far (ties to the earlier item),
 // skipping items whose next case no longer fits. It returns the cash left.
 //
 // shortcut: one pass per case bought, so the work grows with cases × items;
-// fine for a shop's festival list (MaxSKUs items), replace with a bulk
+// bounded by maxCases per item and MaxSKUs items, replace with a bulk
 // proportional first pass if plans ever run to millions of cases.
 func fill(tier []*Line, left int64) int64 {
 	var all int64

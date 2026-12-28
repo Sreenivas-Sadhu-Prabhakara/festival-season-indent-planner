@@ -386,3 +386,54 @@ func TestInputRoundTrips(t *testing.T) {
 		t.Errorf("round trip changed the plan: %q vs %q", before.Headline, after.Headline)
 	}
 }
+
+// Review: a festival-only item never sells after the festival, so it is a
+// one-off whatever the shortfall setting. At 0% shortfall with an exact case
+// fit nothing is "left over", and it used to be called a repeat-seller.
+func TestFestivalOnlyItemIsRiskyEvenAtZeroShortfall(t *testing.T) {
+	p := testPlan(t, "")
+	in := p.Input()
+	in.Shortfall = "0"
+	if _, err := p.ApplyPlanInput(in); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.PutSKU(SKUInput{Code: "RAKHI", Name: "Rakhi set", Unit: "sets", CaseSize: "10", CaseCost: "500",
+		LastSold: "100", Weekly: "0", OnHand: "0", OnOrder: "0", Growth: "0", Perishable: "no"}); err != nil {
+		t.Fatal(err)
+	}
+	if l := find(t, Compute(p), "RAKHI"); l.Status != Risky || l.Proposed != 10 {
+		t.Errorf("festival-only item at 0%% shortfall = %s, %d cases, %v", l.Status, l.Proposed, l.Reasons)
+	}
+}
+
+// Review: figures with extra zeros used to wrap the money round int64 (a full
+// indent of -₹87 lakh crore) or keep the cash cap busy a case at a time for
+// minutes. They are now not sized, loudly, and the rest of the plan is intact.
+func TestAbsurdFiguresAreNotSizedInsteadOfOverflowing(t *testing.T) {
+	p := testPlan(t, "60,000")
+	for _, in := range []SKUInput{
+		{Code: "BIG", Name: "Typo in cost", Unit: "pcs", CaseSize: "1", CaseCost: "1,00,00,00,000", LastSold: "999999999", Weekly: "10", OnHand: "0", OnOrder: "0", Growth: "500", Perishable: "no"},
+		{Code: "CHEAP", Name: "Typo in sale", Unit: "pcs", CaseSize: "1", CaseCost: "0.01", LastSold: "100000000", Weekly: "10", OnHand: "0", OnOrder: "0", Perishable: "no"},
+	} {
+		if _, err := p.PutSKU(in); err != nil {
+			t.Fatal(err)
+		}
+	}
+	r := Compute(p)
+	for _, code := range []string{"BIG", "CHEAP"} {
+		if l := find(t, r, code); l.Status != Unsized || !strings.Contains(l.Reasons[len(l.Reasons)-1].Text, "extra zeros") {
+			t.Errorf("%s = %s %v", code, l.Status, l.Reasons)
+		}
+	}
+	if r.ProposedCost != 8300000 || r.FundedCost != 6000000 || !strings.Contains(r.Headline, "2 the tool could not size") {
+		t.Errorf("totals = %d %d %q", r.ProposedCost, r.FundedCost, r.Headline)
+	}
+}
+
+// Review: the stock netted off is what is still on the shelf when the festival
+// starts, not today's count; the printed rule says so.
+func TestNeedRuleNamesStockAtTheFestivalStart(t *testing.T) {
+	if r := Compute(testPlan(t, "")); !strings.Contains(r.Rules[1], "when the festival starts") {
+		t.Errorf("need rule = %q", r.Rules[1])
+	}
+}

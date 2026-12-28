@@ -183,7 +183,7 @@
       var dl = el("dl");
       pair(dl, "Sold last festival", sku.lastSold === "0" && sku.ownEstimate ? "0 · your estimate " + qty(sku.ownEstimate, sku.unit) : qty(sku.lastSold, sku.unit) + (sku.ranOut ? " · ran out " + sku.ranOutOn : ""));
       pair(dl, "Normal week", qty(sku.weekly, sku.unit));
-      pair(dl, "On hand · on order", num(sku.onHand) + " · " + num(sku.onOrder));
+      pair(dl, "On hand · on order", num(sku.onHand) + " · " + qty(sku.onOrder, sku.unit));
       pair(dl, "Case", qty(sku.caseSize, sku.unit) + " at " + money(sku.caseCost));
       pair(dl, "Keeps", sku.perishable === "yes" ? sku.shelfLife + " days" : "for months");
       if (sku.growth) pair(dl, "Own growth", sku.growth + "%");

@@ -157,3 +157,74 @@ func TestDamagedFileIsRefused(t *testing.T) {
 		t.Error("opening created a file before anything was saved")
 	}
 }
+
+// Review: a file that parses but holds figures the forms would refuse (a case
+// of 0 units, a date that is not a date, an unknown currency, one code twice)
+// used to open: the first made every indent request panic, the second was
+// sized against a nonsense window, the third was relabelled INR.
+func TestDamagedFiguresInTheFileAreRefused(t *testing.T) {
+	dir := t.TempDir()
+	good := filepath.Join(dir, "good-data.json")
+	s := newTestServer(t, good)
+	call(t, s, "PUT", "/api/plan", planBody)
+	call(t, s, "PUT", "/api/sku", gheeBody)
+	sugar := map[string]any{"code": "SUGAR", "name": "Sugar", "unit": "kg", "caseSize": "50", "caseCost": "2250", "lastSold": "300",
+		"ranOut": true, "ranOutOn": "2025-10-21", "weekly": "80", "onHand": "20", "onOrder": "0", "perishable": "no"}
+	if code, out, _ := call(t, s, "PUT", "/api/sku", sugar); code != 200 {
+		t.Fatalf("sugar: %d %v", code, out)
+	}
+	// A window changed after a ran-out date is a state the tool shows as not
+	// sized; the file holding it must still open.
+	shorter := map[string]string{}
+	for k, v := range planBody {
+		shorter[k] = v
+	}
+	shorter["lastTo"] = "2025-10-20"
+	if code, out, _ := call(t, s, "PUT", "/api/plan", shorter); code != 200 {
+		t.Fatalf("plan: %d %v", code, out)
+	}
+	if _, err := OpenStore(good); err != nil {
+		t.Fatalf("a good file was refused: %v", err)
+	}
+	raw, err := os.ReadFile(good)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var dup map[string]any
+	_ = json.Unmarshal(raw, &dup)
+	skus := dup["skus"].([]any)
+	dup["skus"] = append(skus, skus[0])
+	dupRaw, _ := json.Marshal(dup)
+	for name, content := range map[string]string{
+		"zero-case": strings.Replace(string(raw), `"caseSize": "12"`, `"caseSize": "0"`, 1),
+		"bad-date":  strings.Replace(string(raw), `"lastTo": "2025-10-20"`, `"lastTo": "garbage"`, 1),
+		"currency":  strings.Replace(string(raw), `"currency": "INR"`, `"currency": "USD"`, 1),
+		"duplicate": string(dupRaw),
+	} {
+		if content == string(raw) {
+			t.Fatalf("%s: the replacement did not apply", name)
+		}
+		path := filepath.Join(dir, name+"-data.json")
+		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := OpenStore(path); err == nil || !strings.Contains(err.Error(), "backup") {
+			t.Errorf("%s file opened: %v", name, err)
+		}
+	}
+}
+
+// Review: the shared stylesheet gives .btnrow display:flex, which beats the
+// hidden attribute, so an unsized plan offered a CSV download that failed; and
+// the error box scrolled up under the sticky top bar, hiding which field it named.
+func TestAppStylesKeepHiddenButtonsHiddenAndErrorsInView(t *testing.T) {
+	css, err := fs.ReadFile(webFiles, "web/assets/app.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, rule := range []string{".btnrow[hidden] { display: none; }", "scroll-margin-top"} {
+		if !strings.Contains(string(css), rule) {
+			t.Errorf("app.css lacks %q", rule)
+		}
+	}
+}
